@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  auth-service-db:
+    image: postgres:15
+    container_name: auth-service-db
+    restart: always
+    environment:
+      POSTGRES_USER: kukkar
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: authdb
+    ports:
+      - "5433:5432"
+    networks:
+      - mynet
+    volumes:
+      - auth-service-data:/var/lib/postgresql/data
+
+  auth-service:
+    build: .
+    container_name: auth-service
+    restart: always
+    ports:
+      - "4005:4005"
+    networks:
+      - mynet
+    depends_on:
+      - auth-service-db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://auth-service-db:5432/authdb
+      SPRING_DATASOURCE_USERNAME: kukkar
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      JWT_SECRET: bXlzdXBlcmxvbmdzZWNyZXRrZXlteXN1cGVybG9uZ3NlY3JldGtleQ==
+
+volumes:
+  auth-service-data:
+
+networks:
+  mynet:
+    external:
+      true

@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  api-gateway-service:
+    build: .   # path where your Dockerfile is
+    container_name: api-gateway-service
+    ports:
+      - "4004:4004"
+    environment:
+      - AUTH_SERVICE_URL=http://auth-service:4005
+    networks:
+      - mynet
+
+networks:
+  mynet:
+    external: true   # because you already created/are using this network
